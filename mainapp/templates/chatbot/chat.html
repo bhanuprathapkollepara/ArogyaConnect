@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ArogyaConnect | Health Assistant{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/chatbot/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+    <h1>ArogyaConnect Health Assistant</h1>
+    <p>Welcome, {{ request.user.get_full_name|default:request.user.username }}.</p>
+    <div class="chat-box">
+        <p>The ML-powered symptom and health guidance assistant is ready to be connected to your trained model pipeline.</p>
+    </div>
+{% endblock %}

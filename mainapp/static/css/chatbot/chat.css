@@ -1,0 +1,17 @@
+.container {
+    max-width: 820px;
+    margin: 50px auto;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+
+.chat-box {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    background: #f8fbff;
+    color: #4b5563;
+}

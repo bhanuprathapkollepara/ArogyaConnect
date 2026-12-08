@@ -1,0 +1,9 @@
+{% if messages %}
+    <ul class="messages-list" role="status">
+        {% for message in messages %}
+            <li class="message-item message-{{ message.tags|default:'info' }}">
+                {{ message }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

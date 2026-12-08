@@ -1,14 +1,4 @@
-
-/* Reset */
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
 body {
-    font-family: Arial, sans-serif;
     background: #f4f9ff;
     color: #1f2937;
     padding: 30px 15px;
@@ -18,28 +8,10 @@ body {
     max-width: 750px;
     margin: 20px auto;
     padding: 35px;
-    background: white;
+    background: #ffffff;
     border-radius: 18px;
     box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
 }
-
-/* Navigation */
-
-.top-nav {
-    display: flex;
-    gap: 20px;
-    justify-content: flex-end;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
-}
-
-.top-nav a {
-    text-decoration: none;
-    color: #0b6bb5;
-    font-weight: 600;
-}
-
-/* Heading */
 
 h1 {
     font-size: 30px;
@@ -52,9 +24,7 @@ h1 {
     margin-bottom: 25px;
 }
 
-/* Form */
-
-form {
+#signup-form {
     display: flex;
     flex-direction: column;
     gap: 15px;
@@ -93,7 +63,7 @@ select {
     border-radius: 8px;
     border: 1px solid #d1d5db;
     font-size: 15px;
-    background: white;
+    background: #ffffff;
     outline: none;
 }
 
@@ -102,8 +72,6 @@ select:focus {
     border-color: #0879b9;
     box-shadow: 0 0 4px rgba(8, 121, 185, 0.2);
 }
-
-/* Consent */
 
 .consent {
     display: flex;
@@ -126,13 +94,11 @@ select:focus {
     cursor: pointer;
 }
 
-/* Button */
-
-button {
+#signup-form button[type="submit"] {
     width: 100%;
     padding: 14px;
     background: #0b6bb5;
-    color: white;
+    color: #ffffff;
     border: none;
     border-radius: 8px;
     font-size: 16px;
@@ -141,11 +107,9 @@ button {
     margin-top: 15px;
 }
 
-button:hover {
+#signup-form button[type="submit"]:hover {
     background: #07558f;
 }
-
-/* Login */
 
 .helper {
     text-align: center;
@@ -158,8 +122,6 @@ button:hover {
     text-decoration: none;
     font-weight: 600;
 }
-
-/* Mobile Responsive */
 
 @media (max-width: 600px) {
     .container {

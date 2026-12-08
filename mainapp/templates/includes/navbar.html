@@ -1,0 +1,22 @@
+<nav class="top-nav" aria-label="Main navigation">
+    <div class="nav-links">
+        <a href="{% url 'core:home' %}">Home</a>
+        <a href="{% url 'core:about' %}">About</a>
+        <a href="{% url 'core:contact' %}">Contact</a>
+        {% if request.user.is_authenticated %}
+            <a href="{% url 'accounts:dashboard' %}">Dashboard</a>
+            <a href="{% url 'chatbot:chat' %}">Chatbot</a>
+        {% endif %}
+    </div>
+    <div class="nav-links">
+        {% if request.user.is_authenticated %}
+            <form method="POST" action="{% url 'accounts:logout' %}" class="nav-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="nav-logout-btn">Logout</button>
+            </form>
+        {% else %}
+            <a href="{% url 'accounts:login' %}{% if role %}?role={{ role }}{% endif %}">Login</a>
+            <a href="{% url 'accounts:signup' %}{% if role %}?role={{ role }}{% endif %}">Sign up</a>
+        {% endif %}
+    </div>
+</nav>
