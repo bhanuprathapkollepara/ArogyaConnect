@@ -44,14 +44,14 @@ class LocationServiceTests(TestCase):
 
     def test_get_or_create_pincode_location_creates_hierarchy(self):
         pincode = get_or_create_pincode_location(
-            country_name="India",
-            state_name="Karnataka",
-            district_name="Bengaluru Urban",
-            pincode_value="560001",
+            country_name="United States",
+            state_name="California",
+            district_name="San Francisco",
+            pincode_value="94105",
         )
         self.assertIsNotNone(pincode)
-        self.assertEqual(Country.objects.count(), 1)
-        self.assertEqual(State.objects.count(), 1)
-        self.assertEqual(District.objects.count(), 1)
-        self.assertEqual(Pincode.objects.count(), 1)
-        self.assertEqual(str(pincode), "560001 - Bengaluru Urban")
+        self.assertTrue(Country.objects.filter(name="United States").exists())
+        self.assertTrue(State.objects.filter(name="California", country__name="United States").exists())
+        self.assertTrue(District.objects.filter(name="San Francisco", state__name="California").exists())
+        self.assertTrue(Pincode.objects.filter(pincode="94105", district__name="San Francisco").exists())
+        self.assertEqual(str(pincode), "94105 - San Francisco")

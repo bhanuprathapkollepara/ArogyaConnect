@@ -43,7 +43,12 @@ def register_user_account(request, cleaned_data: dict):
         last_name=cleaned_data["last_name"],
     )
     role = cleaned_data.get("role") or DEFAULT_ROLE
-    profile = AccountProfile.objects.create(user=user, role=role, location=location)
+    profile = AccountProfile.objects.create(
+        user=user,
+        role=role,
+        location=location,
+        middle_name=cleaned_data.get("middle_name", ""),
+    )
 
     login(request, user)
     request.session["role"] = role
