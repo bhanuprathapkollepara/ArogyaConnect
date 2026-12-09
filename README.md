@@ -12,7 +12,7 @@ ArogyaConnect/
 ├── .gitignore
 ├── README.md
 ├── postman/
-└── mainapp/
+└── backend/
     ├── manage.py
     ├── requirements.txt
     ├── config/                         # Project configuration package
@@ -100,7 +100,7 @@ ArogyaConnect/
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate
-   pip install -r mainapp/requirements.txt
+   pip install -r backend/requirements.txt
    ```
 
 2. **Configure environment variables**:
@@ -121,14 +121,14 @@ ArogyaConnect/
 
 3. **Apply migrations and run the development server**:
    ```bash
-   cd mainapp
+   cd backend
    python manage.py migrate
    python manage.py runserver
    ```
 
 4. **Run system checks and tests**:
    ```bash
-   cd mainapp
+   cd backend
    DB_ENGINE=django.db.backends.sqlite3 DB_NAME=:memory: python manage.py check
    DB_ENGINE=django.db.backends.sqlite3 DB_NAME=:memory: python manage.py test apps
    ```
@@ -143,7 +143,7 @@ ArogyaConnect/
   - `services.py` handles hierarchical location queries/creation and atomic user/profile registration.
   - `mixins.py` and `constants.py` centralize shared role handling (`AccountRole`, `RoleContextMixin`).
 - **URL Namespaces**: Routes are namespaced as `core:*`, `accounts:*`, and `chatbot:*` and referenced via `{% url %}` / `reverse` / `reverse_lazy`.
-- **Templates & Static Assets**: Page templates extend `templates/base.html`, and CSS/JavaScript live under `mainapp/static/` rather than inline `<style>` or `<script>` tags.
+- **Templates & Static Assets**: Page templates extend `templates/base.html`, and CSS/JavaScript live under `backend/static/` rather than inline `<style>` or `<script>` tags.
 
 ---
 
@@ -151,8 +151,8 @@ ArogyaConnect/
 
 ### 2026-12-08
 - **Project Restructuring & Naming Conventions**:
-  - Renamed `mainapp/mainapp/` to `mainapp/config/` and updated `manage.py`, `config/wsgi.py`, and `config/asgi.py` to use `DJANGO_SETTINGS_MODULE="config.settings"`.
-  - Moved `core`, `accounts`, and `chatbot` into `mainapp/apps/` with `AppConfig.name` set to `apps.<app>` and `AppConfig.label` kept as `<app>` to preserve existing database migrations.
+  - Renamed `backend/backend/` to `backend/config/` and updated `manage.py`, `config/wsgi.py`, and `config/asgi.py` to use `DJANGO_SETTINGS_MODULE="config.settings"`.
+  - Moved `core`, `accounts`, and `chatbot` into `backend/apps/` with `AppConfig.name` set to `apps.<app>` and `AppConfig.label` kept as `<app>` to preserve existing database migrations.
   - Removed unused `core/serializers.py` and empty `apps/chatbot/templates/` and `static/javascript/` directories.
 - **Configuration & Security (`config/settings.py`, `.env.example`)**:
   - Replaced hardcoded `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, and MySQL password with environment variable / `.env` loading.

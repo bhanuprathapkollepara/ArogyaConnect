@@ -8,6 +8,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
 
 from apps.core.constants import AccountRole, DEFAULT_ROLE
+from apps.accounts.models import AccountProfile, MedicalReport
 
 
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+$")
@@ -148,3 +149,24 @@ class EmailLoginForm(forms.Form):
     def get_user(self):
         """Return the authenticated user instance."""
         return self.user_cache
+
+
+class ProfileImageForm(forms.ModelForm):
+    """Update a patient's or doctor's dashboard profile image."""
+
+    class Meta:
+        model = AccountProfile
+        fields = ("profile_image",)
+
+
+class MedicalReportForm(forms.ModelForm):
+    """Upload a medical report document for a patient."""
+
+    class Meta:
+        model = MedicalReport
+        fields = ("title", "report_file")
+
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "Report title"}),
+            "report_file": forms.ClearableFileInput(attrs={"accept": ".pdf,.jpg,.jpeg,.png,.doc,.docx"}),
+        }
