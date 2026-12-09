@@ -1,10 +1,11 @@
 """Tests for account registration, authentication, logout, and dashboard CBVs."""
 
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.accounts.models import AccountProfile
+from apps.accounts.models import AccountProfile, MedicalReport
 from apps.core.models import Country, District, Pincode, State
 
 
@@ -114,3 +115,58 @@ class AccountsViewsTests(TestCase):
         )
         context_state_names = {state.name for state in response.context["states"]}
         self.assertTrue(india_state_names.issubset(context_state_names))
+
+    def test_patient_report_upload_and_storage(self):
+        user_model = get_user_model()
+        user = user_model.objects.create_user(
+            username="patient_two",
+            email="patient2@example.com",
+            password="StrongPassword!2026",
+            first_name="Sita",
+            last_name="Devi",
+        )
+        profile = AccountProfile.objects.create(user=user, role="patient", location=self.pincode)
+
+        self.client.force_login(user)
+        response = self.client.post(
+            reverse("accounts:dashboard"),
+            {
+                "action": "medical_report",
+                "title": "Blood Test",
+                "report_file": SimpleUploadedFile("report.pdf", b"fake_pdf_data", content_type="application/pdf"),
+            },
+        )
+
+        self.assertRedirects(response, reverse("accounts:dashboard"))
+        report = MedicalReport.objects.get(patient_profile=profile)
+        self.assertTrue(report.report_file.name.startswith("documents/patients/medical_reports/"))
+
+    def test_patient_can_upload_medical_report(self):
+        user_model = get_user_model()
+        user = user_model.objects.create_user(
+            username="patient_upload",
+            email="patient.upload@example.com",
+            password="StrongPassword!2026",
+        )
+        profile = AccountProfile.objects.create(user=user, role="patient", location=self.pincode)
+
+        self.client.force_login(user)
+        response = self.client.post(
+            reverse("accounts:dashboard"),
+            {
+                "action": "medical_report",
+                "title": "Blood Test",
+                "report_file": SimpleUploadedFile("blood-test.pdf", b"pdf-content", content_type="application/pdf"),
+            },
+        )
+
+        self.assertRedirects(response, reverse("accounts:dashboard"))
+        report = MedicalReport.objects.get(patient_profile=profile)
+        self.assertTrue(report.report_file.name.startswith("documents/patients/medical_reports/"))
+
+    def test_profile_image_upload_paths_follow_role(self):
+        patient = AccountProfile(role="patient")
+        doctor = AccountProfile(role="doctor")
+
+        self.assertTrue(patient.profile_image.field.generate_filename(patient, "avatar.png").startswith("images/patients/"))
+        self.assertTrue(doctor.profile_image.field.generate_filename(doctor, "avatar.png").startswith("images/doctors/"))

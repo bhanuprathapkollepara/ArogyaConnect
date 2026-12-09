@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ArogyaConnect | Dashboard{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/accounts/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+    <section class="dashboard-welcome">
+        <div>
+            <span class="welcome-label">Welcome back</span>
+            <h1>{{ full_name|default:request.user.username }}</h1>
+            <p class="meta-summary">
+                <strong>{{ role|title }}</strong>
+                {% if location %}
+                    <span aria-hidden="true">•</span>
+                    <span>{{ location.district.state.name }}, {{ location.district.state.country.name }}</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="profile-avatar">
+            {% if profile.profile_image %}
+                <img src="{{ profile.profile_image.url }}" alt="{{ full_name }} profile picture">
+            {% else %}
+                <span aria-hidden="true">{{ full_name|default:request.user.username|slice:":1"|upper }}</span>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Appointments</h3>
+            <p>View and manage scheduled visits.</p>
+        </div>
+        <div class="card">
+            <h3>Medical Records</h3>
+            <p>Track patient history and documents.</p>
+        </div>
+        <div class="card">
+            <h3>Messages</h3>
+            <p>Communicate with doctors or hospitals.</p>
+        </div>
+        <div class="card">
+            <h3>Health Assistant</h3>
+            <p>Ask symptom and triage questions using the ArogyaConnect chatbot.</p>
+            <a href="{% url 'chatbot:chat' %}">Open Chatbot</a>
+        </div>
+    </div>
+
+    <div class="dashboard-upload-grid">
+        <section class="upload-card">
+            <h2>Profile Picture</h2>
+            <p>Upload a profile image for your {{ role|title }} account.</p>
+            <form method="POST" enctype="multipart/form-data" class="upload-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="profile_image">
+                {{ profile_image_form.profile_image }}
+                <button type="submit">Save Picture</button>
+            </form>
+        </section>
+
+        {% if role == "patient" %}
+            <section class="upload-card medical-report-card">
+                <h2>Medical Reports</h2>
+                <p>Upload prescriptions, lab reports, scans, or medical documents.</p>
+                <form method="POST" enctype="multipart/form-data" class="upload-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="medical_report">
+                    {{ medical_report_form.title }}
+                    {{ medical_report_form.report_file }}
+                    <button type="submit">Upload Report</button>
+                </form>
+
+                {% if medical_reports %}
+                    <ul class="report-list">
+                        {% for report in medical_reports %}
+                            <li>
+                                <a href="{{ report.report_file.url }}" target="_blank" rel="noopener">
+                                    {{ report.title|default:report.report_file.name }}
+                                </a>
+                                <small>{{ report.uploaded_at|date:"M d, Y" }}</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

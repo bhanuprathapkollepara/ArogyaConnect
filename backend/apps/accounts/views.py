@@ -4,10 +4,16 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView as AuthLoginView
 from django.contrib.auth.views import LogoutView as AuthLogoutView
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import FormView, TemplateView
 
-from apps.accounts.forms import EmailLoginForm, SignupForm
+from apps.accounts.forms import (
+    EmailLoginForm,
+    MedicalReportForm,
+    ProfileImageForm,
+    SignupForm,
+)
 from apps.accounts.models import AccountProfile
 from apps.accounts.services import register_user_account, sync_account_session
 from apps.core.constants import DEFAULT_ROLE
@@ -112,6 +118,11 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             self.request.user.last_name,
         ]
         context["profile"] = profile
+        context["profile_image_form"] = ProfileImageForm(instance=profile)
+        context["medical_report_form"] = MedicalReportForm()
+        context["medical_reports"] = (
+            profile.medical_reports.all() if profile and profile.role == "patient" else []
+        )
         context["full_name"] = " ".join(part.strip() for part in name_parts if part.strip())
         context["role"] = (
             profile.role
@@ -120,3 +131,30 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         )
         context["location"] = location
         return context
+
+    def post(self, request, *args, **kwargs):
+        """Save profile images and patient medical reports."""
+        profile = AccountProfile.objects.filter(user=request.user).first()
+        if profile is None:
+            messages.error(request, "Your account profile could not be found.")
+            return redirect("accounts:dashboard")
+
+        if request.POST.get("action") == "profile_image":
+            form = ProfileImageForm(request.POST, request.FILES, instance=profile)
+            if form.is_valid():
+                form.save()
+                messages.success(request, "Profile image updated successfully.")
+            else:
+                messages.error(request, "Please select a valid profile image.")
+
+        if request.POST.get("action") == "medical_report" and profile.role == "patient":
+            form = MedicalReportForm(request.POST, request.FILES)
+            if form.is_valid():
+                report = form.save(commit=False)
+                report.patient_profile = profile
+                report.save()
+                messages.success(request, "Medical report uploaded successfully.")
+            else:
+                messages.error(request, "Please provide a valid medical report file.")
+
+        return redirect("accounts:dashboard")
