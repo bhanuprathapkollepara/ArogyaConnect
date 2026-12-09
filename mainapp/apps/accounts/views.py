@@ -106,7 +106,13 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                     .first()
                 )
 
+        name_parts = [
+            self.request.user.first_name,
+            profile.middle_name if profile else "",
+            self.request.user.last_name,
+        ]
         context["profile"] = profile
+        context["full_name"] = " ".join(part.strip() for part in name_parts if part.strip())
         context["role"] = (
             profile.role
             if profile

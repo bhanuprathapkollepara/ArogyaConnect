@@ -8,14 +8,22 @@
 {% endblock %}
 
 {% block content %}
-    <h1>Dashboard</h1>
-    <p>Welcome to your ArogyaConnect workspace, {{ request.user.get_full_name|default:request.user.username }}.</p>
-    <p class="meta-summary">
-        Role: <strong>{{ role|title }}</strong>
-        {% if location %}
-            | Location: <strong>{{ location }}</strong>
-        {% endif %}
-    </p>
+    <section class="dashboard-welcome">
+        <div>
+            <span class="welcome-label">Welcome back</span>
+            <h1>{{ full_name|default:request.user.username }}</h1>
+            <p class="meta-summary">
+                <strong>{{ role|title }}</strong>
+                {% if location %}
+                    <span aria-hidden="true">•</span>
+                    <span>{{ location.district.state.name }}, {{ location.district.state.country.name }}</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="profile-avatar" aria-hidden="true">
+            {{ full_name|default:request.user.username|slice:":1"|upper }}
+        </div>
+    </section>
 
     <div class="grid">
         <div class="card">

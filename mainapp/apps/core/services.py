@@ -11,7 +11,7 @@ def get_location_context() -> dict:
         "district__state__country"
     )
     countries = Country.objects.values_list("name", flat=True).distinct().order_by("name")
-    states = State.objects.values_list("name", flat=True).distinct().order_by("name")
+    states = State.objects.select_related("country").order_by("country__name", "name")
     districts = District.objects.select_related("state__country").order_by(
         "state__country__name",
         "state__name",

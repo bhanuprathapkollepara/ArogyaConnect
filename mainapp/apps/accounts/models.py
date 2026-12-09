@@ -29,6 +29,7 @@ class AccountProfile(models.Model):
         blank=True,
         related_name="account_profiles",
     )
+    middle_name = models.CharField(max_length=150, blank=True, default="")
 
     def __str__(self) -> str:
         return f"{self.user.get_username()} ({self.get_role_display()})"

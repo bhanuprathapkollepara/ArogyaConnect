@@ -12,16 +12,16 @@ class AccountsViewsTests(TestCase):
     """Integration tests for accounts views and services."""
 
     def setUp(self):
-        self.country = Country.objects.create(name="India")
-        self.state = State.objects.create(country=self.country, name="Karnataka")
-        self.district = District.objects.create(state=self.state, name="Bengaluru Urban")
-        self.pincode = Pincode.objects.create(district=self.district, pincode="560001")
+        self.country, _ = Country.objects.get_or_create(name="India")
+        self.state, _ = State.objects.get_or_create(country=self.country, name="Karnataka")
+        self.district, _ = District.objects.get_or_create(state=self.state, name="Bengaluru Urban")
+        self.pincode, _ = Pincode.objects.get_or_create(district=self.district, pincode="560001")
 
     def _valid_signup_payload(self, **overrides):
         payload = {
             "role": "doctor",
             "first_name": "Asha",
-            "middle_name": "",
+            "middle_name": "Devi",
             "last_name": "Rao",
             "date_of_birth": "1992-05-14",
             "gender": "female",
@@ -55,6 +55,9 @@ class AccountsViewsTests(TestCase):
         profile = AccountProfile.objects.get(user=user)
         self.assertEqual(profile.role, "doctor")
         self.assertEqual(profile.location, self.pincode)
+        self.assertEqual(user.first_name, "Asha")
+        self.assertEqual(profile.middle_name, "Devi")
+        self.assertEqual(user.last_name, "Rao")
 
     def test_signup_rejects_mismatched_passwords(self):
         response = self.client.post(
@@ -90,6 +93,7 @@ class AccountsViewsTests(TestCase):
         self.assertEqual(dashboard_response.status_code, 200)
         self.assertEqual(dashboard_response.context["role"], "patient")
         self.assertEqual(dashboard_response.context["location"], self.pincode)
+        self.assertEqual(dashboard_response.context["full_name"], "Ravi Kumar")
 
         logout_response = self.client.post(reverse("accounts:logout"))
         self.assertRedirects(logout_response, reverse("core:home"))
@@ -100,3 +104,13 @@ class AccountsViewsTests(TestCase):
             response,
             f"{reverse('accounts:login')}?next={reverse('accounts:dashboard')}",
         )
+
+    def test_signup_state_dropdown_contains_all_india_states(self):
+        response = self.client.get(reverse("accounts:signup"), {"role": "doctor"})
+        self.assertEqual(response.status_code, 200)
+
+        india_state_names = set(
+            State.objects.filter(country__name="India").values_list("name", flat=True)
+        )
+        context_state_names = {state.name for state in response.context["states"]}
+        self.assertTrue(india_state_names.issubset(context_state_names))

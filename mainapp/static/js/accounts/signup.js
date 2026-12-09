@@ -56,13 +56,17 @@ document.addEventListener("DOMContentLoaded", function () {
         const country = countrySelect.value;
         [...stateSelect.options].forEach((option) => {
             if (!option.value) return;
-            const hasState = locationOptions.some(
-                (item) =>
-                    (!country || item.district__state__country__name === country) &&
-                    item.district__state__name === option.value
-            );
-            option.hidden = !hasState;
+            option.hidden = Boolean(country) && option.dataset.country !== country;
         });
+
+        if (
+            stateSelect.value &&
+            stateSelect.options[stateSelect.selectedIndex]?.dataset.country !== country
+        ) {
+            stateSelect.value = "";
+            districtSelect.value = "";
+            pincodeSelect.value = "";
+        }
         filterSelectOptions();
     }
 
@@ -99,6 +103,8 @@ document.addEventListener("DOMContentLoaded", function () {
             });
             districtSelect.value = location.district__name;
         });
+
+        filterStatesAndDistricts();
     }
 
     const signupForm = document.getElementById("signup-form");

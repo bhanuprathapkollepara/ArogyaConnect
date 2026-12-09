@@ -157,9 +157,10 @@
                 <select name="state" id="state">
                     <option value="">Select State</option>
                     {% for location_state in states %}
-                        <option value="{{ location_state }}"
-                                {% if form.state.value == location_state %}selected{% endif %}>
-                            {{ location_state }}
+                        <option value="{{ location_state.name }}"
+                                data-country="{{ location_state.country.name }}"
+                                {% if form.state.value == location_state.name %}selected{% endif %}>
+                            {{ location_state.name }}
                         </option>
                     {% endfor %}
                 </select>
@@ -172,6 +173,7 @@
                     {% for location_district in districts %}
                         <option value="{{ location_district.name }}"
                                 data-state="{{ location_district.state.name }}"
+                                data-country="{{ location_district.state.country.name }}"
                                 {% if form.district.value == location_district.name %}selected{% endif %}>
                             {{ location_district.name }}
                         </option>
